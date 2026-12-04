@@ -4,7 +4,7 @@ Framework-independent PHP 8.1+ implementation of the OPAQUE augmented Password-A
 
 RFC 9807 was published by the IRTF CFRG as an Informational RFC. It is not an IETF Standards Track specification.
 
-中文文档见 [README.zh-CN.md](README.zh-CN.md)。
+[简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Deutsch](README.de.md)
 
 OPAQUE lets a client prove knowledge of a password without sending the password to the server. Registration stores an OPAQUE record containing an envelope, a masking key, and a derived client public key. Login uses a Ristretto255 OPRF, a masked credential response, and a three-message 3DH exchange.
 
@@ -50,6 +50,8 @@ assert($client->getSessionKey() === $server->getSessionKey());
 ```
 
 Protocol messages are PHP arrays. `Latch\Opaque\Protocol\Message` can encode them as JSON with URL-safe base64 fields for transport over an application protocol. Storage is deliberately left to the host application.
+
+The [`examples/`](examples/README.md) directory contains standalone scripts for registration and login, JSON transport, custom KSFs, context and identity binding, OPRF, envelopes, HKDF, AKE helpers, encoding utilities, validation errors, fake records, and compatibility aliases.
 
 ## Architecture
 
@@ -99,6 +101,7 @@ The test suite verifies RFC 9497 Ristretto OPRF vector data, selected RFC 9807 A
 
 ```bash
 composer install
+composer cs-check
 composer lint
 composer test
 ```

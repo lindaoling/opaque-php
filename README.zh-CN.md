@@ -4,7 +4,7 @@
 
 RFC 9807 由 IRTF CFRG 以 Informational RFC 发布，不属于 IETF Standards Track 标准。
 
-English documentation is available in [README.md](README.md)。
+[English](README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [Deutsch](README.de.md)
 
 OPAQUE 让客户端在不向服务器发送密码的情况下证明密码知识。注册阶段服务器保存 envelope、masking key 和客户端派生公钥。登录阶段使用 Ristretto255 OPRF、遮蔽凭据响应和三消息 3DH 完成双向认证。
 
@@ -50,6 +50,8 @@ assert($client->getSessionKey() === $server->getSessionKey());
 ```
 
 协议消息使用 PHP 数组表示。`Latch\Opaque\Protocol\Message` 可以把消息编码成 JSON，并对二进制字段使用 URL-safe base64。凭据记录的持久化由宿主应用负责。
+
+[`examples/`](examples/README.md) 目录提供独立脚本，覆盖注册登录、JSON 传输、自定义 KSF、上下文与身份绑定、OPRF、Envelope、HKDF、AKE 辅助函数、编码工具、错误处理、fake record 和兼容别名。
 
 ## 架构
 
@@ -99,6 +101,7 @@ $client = new Client('', null, $ksf);
 
 ```bash
 composer install
+composer cs-check
 composer lint
 composer test
 ```
