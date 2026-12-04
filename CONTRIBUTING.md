@@ -10,7 +10,7 @@ composer static-analysis
 composer test
 ```
 
-The project uses PER Coding Style 3.1 as its PHP coding standard. PHP-CS-Fixer applies the current `@PER-CS` rule set and the project conventions in `.php-cs-fixer.dist.php`. The selected PHP-CS-Fixer release currently exposes `@PER-CS` as `@PER-CS3x0`, so a code review must also cover PER-CS 3.1 requirements that the tool does not yet encode.
+The project uses PER Coding Style 3.1 as its PHP coding standard. PHP-CS-Fixer applies the current `@PER-CS` rule set and the project conventions in `.php-cs-fixer.dist.php` to `src`, `tests`, `tools`, and `examples`. The selected PHP-CS-Fixer release currently exposes `@PER-CS` as `@PER-CS3x0`, so a code review must also cover PER-CS 3.1 requirements that the tool does not yet encode.
 
 Changes to protocol or cryptographic code should include a regression test and cite the relevant RFC section.
 

@@ -5,5 +5,6 @@ parameters:
     paths:
         - src
         - tests
+        - examples
     excludePaths:
         - %currentWorkingDirectory%/vendor/*

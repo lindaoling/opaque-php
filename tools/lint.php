@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$directories = [__DIR__ . '/../src', __DIR__ . '/../tests'];
+$directories = [__DIR__ . '/../src', __DIR__ . '/../tests', __DIR__ . '/../examples'];
 $files = [];
 foreach ($directories as $directory) {
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory));
