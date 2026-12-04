@@ -1,0 +1,42 @@
+{
+  "name": "latch/opaque",
+  "description": "OPAQUE augmented Password-Authenticated Key Exchange protocol implementation (RFC 9807)",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-sodium": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Latch\\Opaque\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Latch\\Opaque\\Tests\\": "tests/"
+    }
+  },
+  "require-dev": {
+    "doctrine/instantiator": "^1.5",
+    "friendsofphp/php-cs-fixer": "^3.95",
+    "phpstan/phpstan": "^1.12",
+    "phpunit/phpunit": "^9.6"
+  },
+  "scripts": {
+    "test": "phpunit --colors=always",
+    "lint": "php tools/lint.php",
+    "cs-fix": "php-cs-fixer fix",
+    "cs-check": "php-cs-fixer fix --dry-run --diff",
+    "format:check": "@cs-check",
+    "static-analysis": "phpstan analyse --no-progress"
+  },
+  "config": {
+    "platform": {
+      "php": "8.1.0"
+    },
+    "sort-packages": true
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
