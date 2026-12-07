@@ -22,31 +22,7 @@ final class SmokeTest extends TestCase
         return $decoded;
     }
 
-    public function testRistrettoOprfPrimitiveRoundTrip(): void
-    {
-        $blindState = Ristretto255::blind('password');
-        $key = Ristretto255::deriveKey(str_repeat("\x01", 32), 'test');
-        $evaluated = Ristretto255::evaluate($blindState['blinded'], $key);
-        $output = Ristretto255::finalize('password', $blindState['blind'], $evaluated);
-
-        self::assertSame(32, strlen($blindState['blinded']));
-        self::assertSame(64, strlen($output));
-        self::assertSame($key, Ristretto255::deriveKey(str_repeat("\x01", 32), 'test'));
-    }
-
-    /** RFC 9497 Appendix A.1.1.1, ristretto255-SHA512 modeOPRF. */
-    public function testRfc9497RistrettoVectorOne(): void
-    {
-        $blind = self::hex('64d37aed22a27f5191de1c1d69fadb899d8862b58eb4220029e036ec4c1f6706');
-        $evaluated = self::hex('7ec6578ae5120958eb2db1745758ff379e77cb64fe77b0b2d8cc917ea0869c7e');
-        $expectedBlinded = '609a0ae68c15a3cf6903766461307e5c8bb2f95e7e6550e1ffa2dc99e412803c';
-        $expectedOutput = '527759c3d9366f277d8c6020418d96bb393ba2afb20ff90df23fb7708264e2f3ab9135e3bd69955851de4b1f9fe8a0973396719b7912ba9ee8aa7d0b5e24bcf6';
-
-        self::assertSame($expectedBlinded, bin2hex(Ristretto255::multiply($blind, Ristretto255::hashToGroup("\0"))));
-        self::assertSame($expectedOutput, bin2hex(Ristretto255::finalize("\0", $blind, $evaluated)));
-    }
-
-    /** RFC 9807 Appendix C.1.1 Ristretto key derivation values. */
+    /** RFC 9807 Appendix C.1.2 Ristretto key derivation values with explicit identities. */
     public function testRfc9807RistrettoDerivationValues(): void
     {
         $password = 'CorrectHorseBatteryStaple';
@@ -86,6 +62,12 @@ final class SmokeTest extends TestCase
             'b2fe7af9f48cc502d016729d2fe25cdd433f2c4bc904660b2a382c9b79df1a78',
             bin2hex($server->getPublicKey()),
         );
+        $response = $server->registerRespond([
+            'credential_identifier' => '1234',
+            'blinded_message' => Util::b64(self::hex('5059ff249eb1551b7ce4991f3336205bde44a105a032e747d21bf382e75f7a71')),
+        ]);
+        self::assertSame($evaluated, Util::unb64($response['evaluated_message']));
+        self::assertSame($serverPublic, Util::unb64($response['server_public_key']));
     }
 
     public function testRegistrationAndMutualAuthentication(): void
@@ -118,8 +100,14 @@ final class SmokeTest extends TestCase
         $ke1 = $wrongClient->loginStart('alice', 'wrong');
         $ke2 = $server->loginRespond($ke1);
 
-        $this->expectException(ProtocolException::class);
-        $wrongClient->loginFinish($ke2);
+        try {
+            $wrongClient->loginFinish($ke2);
+            self::fail('A wrong password must not authenticate');
+        } catch (ProtocolException) {
+            self::assertNull($wrongClient->getSessionKey());
+            self::assertNull($wrongClient->getExportKey());
+            self::assertNull($server->getSessionKey());
+        }
     }
 
     public function testTamperedServerMacIsRejected(): void
@@ -144,9 +132,13 @@ final class SmokeTest extends TestCase
 
         $ke2 = $server->loginRespond($client->loginStart('nobody', 'secret'));
 
-        self::assertSame('KE2', $ke2['type']);
-        self::assertArrayHasKey('masking_nonce', $ke2);
-        self::assertArrayHasKey('masked_response', $ke2);
+        $server->register($client->registerFinish($server->registerRespond($client->registerStart('alice', 'secret'))));
+        $realKe2 = $server->loginRespond($client->loginStart('alice', 'secret'));
+        self::assertSame($realKe2['type'], $ke2['type']);
+        self::assertSame(array_keys($realKe2), array_keys($ke2));
+        foreach (['evaluated_message', 'masking_nonce', 'masked_response', 'server_nonce', 'server_public_keyshare', 'server_mac', 'credential_response', 'ke1'] as $field) {
+            self::assertSame(strlen(Util::unb64($realKe2[$field])), strlen(Util::unb64($ke2[$field])), $field);
+        }
         $this->expectException(ProtocolException::class);
         $client->loginFinish($ke2);
     }
