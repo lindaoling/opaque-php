@@ -1,4 +1,4 @@
-# Latch OPAQUE for PHP
+# OPAQUE for PHP
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · 한국어 · [Русский](README.ru.md) · [Deutsch](README.de.md)
 

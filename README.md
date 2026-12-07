@@ -1,4 +1,4 @@
-# Latch OPAQUE for PHP
+# OPAQUE for PHP
 
 Framework-independent PHP 8.1+ implementation of the OPAQUE augmented Password-Authenticated Key Exchange protocol described by [RFC 9807](https://www.rfc-editor.org/rfc/rfc9807).
 
@@ -95,7 +95,7 @@ $client = new Client('', null, $ksf);
 - Keep `oprf_seed`, the server private key, and credential records in protected storage. Do not log protocol messages that contain records or public-key shares.
 - The package exposes the RFC 9807 Ristretto255 profile. P-256 is not silently substituted when the required sodium primitives are unavailable.
 
-The test suite verifies RFC 9497 Ristretto OPRF vector data, selected RFC 9807 Appendix C.1.1 derivations, registration and login interoperability, wrong-password rejection, and fake-record handling. The tests are protocol smoke and regression tests. They do not replace an independent cryptographic review or the complete RFC Appendix C vector suite.
+The test suite checks both Ristretto255-SHA512 OPRF vectors from RFC 9497 Appendix A.1.1 and selected registration, envelope, and 3DH outputs from RFC 9807 Appendix C.1.2. It also covers registration and login between SDK clients and servers, malformed and tampered messages, wrong passwords, replay rejection, and fake-record handling. Independent cryptographic review and full RFC 9807 Appendix C verification remain outside this test suite.
 
 ## Development
 
@@ -103,7 +103,14 @@ The test suite verifies RFC 9497 Ristretto OPRF vector data, selected RFC 9807 A
 composer install
 composer cs-check
 composer lint
+composer static-analysis
 composer test
+```
+
+With Xdebug installed, run line, branch, and path coverage on the library source:
+
+```bash
+php -d xdebug.mode=coverage vendor/bin/phpunit --coverage-filter src --coverage-text --path-coverage
 ```
 
 ## License
