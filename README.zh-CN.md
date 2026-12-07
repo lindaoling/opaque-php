@@ -1,4 +1,4 @@
-# Latch OPAQUE PHP SDK
+# OPAQUE PHP SDK
 
 这是一个与框架无关的 PHP 8.1+ OPAQUE 增强型密码认证密钥交换协议实现，目标规范为 [RFC 9807](https://www.rfc-editor.org/rfc/rfc9807)。
 
